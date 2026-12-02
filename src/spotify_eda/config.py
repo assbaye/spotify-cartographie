@@ -23,6 +23,14 @@ FEATURES = [
     "tempo",
 ]
 
+# Blocs 4 et 5 (ACP, ADL) : on retire `key`. C'est une variable nominale et
+# circulaire (0 = do, 11 = si : voisins musicalement mais éloignés numériquement),
+# corrélée à moins de 0,1 avec toutes les autres. Dans une ACP à 10 variables,
+# elle forme à elle seule le 3e axe (r = 0,94), soit 10 % d'inertie sans rien
+# de commun avec les autres variables. Le 1er plan factoriel est identique avec
+# ou sans elle, et l'ADL n'y perd rien (voir notebook 03_acp).
+FEATURES_ACP = [f for f in FEATURES if f != "key"]
+
 META = ["track_id", "artists", "album_name", "track_name", "popularity", "duration_ms", "track_genre"]
 
 # 8 genres contrastés, tous présents dans le CSV (114 genres de 1 000 titres chacun).
