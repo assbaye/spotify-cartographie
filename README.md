@@ -49,5 +49,7 @@ Le nombre de clusters `--k` doit être justifié par le coude et la silhouette (
 - [x] Genres retenus vérifiés : les 8 de `config.GENRES` existent dans le CSV.
 - [x] `notebooks/01_pretraitement.ipynb` (à compléter avec les commentaires de chacun).
 - [ ] Un notebook par bloc suivant (le code des fonctions est déjà dans `src/`).
+- [x] Bloc 4 (ACP) : `notebooks/03_acp.ipynb`, rapport dans `reports/rapport_bloc4_acp.md`. `key` retirée de l'ACP et de l'ADL (`config.FEATURES_ACP`).
+- [x] Bloc 5 (ADL) : `notebooks/04_adl.ipynb`, rapport et réponse à la question 1 dans `reports/rapport_bloc5_adl.md`.
 - [ ] `data/processed/tracks_clean.csv` est provisoire (k = 6) : à régénérer avec le k justifié.
 - [ ] Rapport et réponses explicites aux 4 questions du sujet.
