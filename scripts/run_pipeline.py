@@ -1,7 +1,7 @@
 """Enchaîne prétraitement, ACP et K-means, puis écrit le fichier lu par le dashboard.
 
 Usage :
-    python scripts/run_pipeline.py --raw data/raw/dataset.csv --k 6
+    python scripts/run_pipeline.py --raw data/raw/dataset.csv --k 5
 """
 import argparse
 import sys
@@ -24,7 +24,7 @@ def main(raw: Path, out: Path, k: int) -> pd.DataFrame:
     sub = select_genres(df)
     print(f"{len(sub)} titres dans les {len(config.GENRES)} genres retenus")
 
-    z, _ = standardize(sub)
+    z, _ = standardize(sub, config.FEATURES_ACP)  # sans `key`, comme l'ACP et l'ADL
     pca, coords = run_pca(z)
     print(explained_table(pca).round(3).to_string(index=False))
 
@@ -45,6 +45,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--raw", type=Path, default=config.RAW_CSV)
     p.add_argument("--out", type=Path, default=config.PROCESSED_CSV)
-    p.add_argument("--k", type=int, default=6, help="nombre de clusters (à justifier par coude et silhouette)")
+    p.add_argument("--k", type=int, default=5, help="nombre de clusters (k = 5 justifié dans notebooks/05_clustering.ipynb)")
     a = p.parse_args()
     main(a.raw, a.out, a.k)

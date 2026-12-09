@@ -59,3 +59,19 @@ def describe_cluster(profile_row: pd.Series, seuil: float = 0.5) -> str:
 def genre_composition(genres: pd.Series, labels) -> pd.DataFrame:
     """Part de chaque genre dans chaque cluster (question 3 du sujet)."""
     return pd.crosstab(np.asarray(labels), genres.to_numpy(), normalize="index")
+
+
+def kmeans_stability(z: pd.DataFrame, ks=range(2, 11), seeds=range(5)) -> pd.DataFrame:
+    """Stabilité du K-means : ARI moyen entre la partition de la 1re graine et celles des autres.
+
+    Un ARI proche de 1 signifie que la partition ne dépend pas de l'initialisation ;
+    un ARI faible, que plusieurs partitions presque aussi bonnes coexistent.
+    """
+    from sklearn.metrics import adjusted_rand_score
+
+    lignes = []
+    for k in ks:
+        labs = [KMeans(n_clusters=k, n_init=10, random_state=s).fit_predict(z) for s in seeds]
+        ari = np.mean([adjusted_rand_score(labs[0], lab) for lab in labs[1:]])
+        lignes.append({"k": k, "ari_stabilite": float(ari)})
+    return pd.DataFrame(lignes)
