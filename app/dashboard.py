@@ -30,7 +30,7 @@ def load(path):
 
 
 df = load(config.PROCESSED_CSV)
-zcols = [f"{f}_z" for f in config.FEATURES]
+zcols = [f"{f}_z" for f in config.FEATURES_ACP]  # mêmes variables que le clustering
 z = df[zcols]
 SHOW = ["track_name", "artists", "track_genre", "cluster", "popularity"]
 

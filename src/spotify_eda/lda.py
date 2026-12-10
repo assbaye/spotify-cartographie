@@ -43,3 +43,26 @@ def most_confused(cm: pd.DataFrame, n: int = 5) -> pd.DataFrame:
             if a < b:
                 lignes.append({"genre_1": a, "genre_2": b, "confusion": float(part.loc[a, b] + part.loc[b, a])})
     return pd.DataFrame(lignes).sort_values("confusion", ascending=False, ignore_index=True).head(n)
+
+
+def discriminant_power(lda: LinearDiscriminantAnalysis) -> pd.DataFrame:
+    """Part de la séparation entre genres portée par chaque axe discriminant, et cumul."""
+    part = lda.explained_variance_ratio_
+    return pd.DataFrame({"axe": [f"LD{i + 1}" for i in range(len(part))], "part": part, "cumul": np.cumsum(part)})
+
+
+def structure_correlations(z: pd.DataFrame, coords: pd.DataFrame) -> pd.DataFrame:
+    """Corrélation entre chaque variable et chaque axe discriminant (pour nommer les axes).
+
+    Plus lisible que les coefficients de la fonction discriminante, qui sont
+    instables quand des variables sont corrélées entre elles (energy, loudness...).
+    """
+    zc = (z - z.mean()) / z.std()
+    cc = (coords - coords.mean()) / coords.std()
+    r = zc.T.to_numpy() @ cc.to_numpy() / (len(z) - 1)
+    return pd.DataFrame(r, index=[c.removesuffix("_z") for c in z.columns], columns=coords.columns)
+
+
+def recall_by_genre(cm: pd.DataFrame) -> pd.Series:
+    """Part des titres de chaque genre correctement reconnus (rappel), du mieux au moins bien reconnu."""
+    return (pd.Series(np.diag(cm), index=cm.index) / cm.sum(axis=1)).sort_values(ascending=False)
