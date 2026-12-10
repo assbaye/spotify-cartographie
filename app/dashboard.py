@@ -33,7 +33,8 @@ df = load(config.PROCESSED_CSV)
 zcols = [f"{f}_z" for f in config.FEATURES_ACP]  # mêmes variables que le clustering
 z = df[zcols]
 SHOW = ["track_name", "artists", "track_genre", "cluster", "popularity"]
-
+NOMS = {0: "Parlé et dansant", 1: "Acoustique et doux", 2: "Énergique et dansant",
+        3: "Ambiance « live »", 4: "Calme et instrumental"}
 tab_map, tab_nn, tab_playlist = st.tabs(["Carte des titres", "Titres proches", "Playlist par ambiance"])
 
 with tab_map:
@@ -48,6 +49,7 @@ with tab_map:
     fig = px.scatter(
         sample, x=x_axis, y=y_axis, color=colour if colour == "track_genre" else "cluster",
         hover_data=SHOW, opacity=0.6, height=650,
+        color_discrete_sequence=px.colors.qualitative.Bold,
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -71,12 +73,14 @@ with tab_nn:
 
 with tab_playlist:
     profils = df.groupby("cluster")[zcols].mean()
-    cluster = st.selectbox("Profil d'ambiance (cluster)", sorted(profils.index))
+    cluster = st.selectbox("Profil d'ambiance (cluster)", sorted(profils.index),
+    format_func=lambda c: f"{c} · {NOMS.get(c, c)}")
     st.caption("Profil sonore : " + describe_cluster(profils.loc[cluster]))
     c1, c2 = st.columns(2)
     n = c1.slider("Longueur de la playlist", 5, 50, 20)
     pop = c2.slider("Popularité minimale", 0, 100, 0)
-    positions = playlist_from_cluster(z, df["cluster"], cluster, n=n, popularity=df["popularity"], min_popularity=pop)
-    st.dataframe(df.iloc[positions][SHOW])
+    positions = playlist_from_cluster(z, df["cluster"], cluster, n=n * 3, popularity=df["popularity"], min_popularity=pop)
+    playlist = df.iloc[positions][SHOW].drop_duplicates(subset=["track_name"]).head(n)
+    st.dataframe(playlist)
     bar = px.bar(profils.loc[cluster].rename(lambda s: s.removesuffix("_z")), labels={"index": "", "value": "écart à la moyenne (z)"})
     st.plotly_chart(bar, use_container_width=True)
