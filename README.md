@@ -16,11 +16,15 @@ Télécharger `dataset.csv` depuis [Kaggle (114 000 Spotify Songs)](https://www.
 
 ## Exécution
 
+Dans cet ordre (le dashboard lit le fichier produit par le pipeline) :
+
 ```bash
-python scripts/run_pipeline.py --k 5     # nettoyage, ACP, K-means, écrit data/processed/tracks_clean.csv
-streamlit run app/dashboard.py           # dashboard de démonstration
-pytest                                   # tests sur un faux catalogue (sans le vrai CSV)
+python scripts/run_pipeline.py            # nettoyage, ACP, K-means (k = 5 par défaut), écrit data/processed/tracks_clean.csv
+python -m streamlit run app/dashboard.py  # dashboard de démonstration (http://localhost:8501)
+pytest                                    # tests sur un faux catalogue (sans le vrai CSV)
 ```
+
+Le dashboard a trois onglets : carte des titres (par genre ou par cluster), titres proches d'un titre choisi, playlist par profil d'ambiance.
 
 Le nombre de clusters `--k` doit être justifié par le coude et la silhouette (`elbow_silhouette` dans `src/spotify_eda/clustering.py`).
 
@@ -43,15 +47,3 @@ Le nombre de clusters `--k` doit être justifié par le coude et la silhouette (
 - Une branche par bloc (`feat/pretraitement`, `feat/acp`, `feat/clustering`...).
 - Graine aléatoire fixe : `random_state = 42` (`config.py`).
 - Les genres retenus et les seuils de nettoyage se changent dans `src/spotify_eda/config.py`.
-
-## À faire
-
-- [x] Genres retenus vérifiés : les 8 de `config.GENRES` existent dans le CSV.
-- [x] `notebooks/01_pretraitement.ipynb` (à compléter avec les commentaires de chacun).
-- [ ] Un notebook par bloc suivant (le code des fonctions est déjà dans `src/`).
-- [x] Bloc 4 (ACP) : `notebooks/03_acp.ipynb`, rapport dans `reports/rapport_bloc4_acp.md`. `key` retirée de l'ACP et de l'ADL (`config.FEATURES_ACP`).
-- [x] Bloc 5 (ADL) : `notebooks/04_adl.ipynb`, rapport et réponse à la question 1 dans `reports/rapport_bloc5_adl.md`.
-- [x] Bloc 6 (clustering) : `notebooks/05_clustering.ipynb`, rapport et réponses aux questions 2 et 3 dans `reports/rapport_bloc6_clustering.md`. k = 5 retenu, sur les 9 variables de `config.FEATURES_ACP`.
-- [x] `data/processed/tracks_clean.csv` régénéré avec k = 5 (pipeline et dashboard sans `key`).
-- [ ] Décider en équipe si `liveness` est gardée pour les playlists (elle crée un cluster artefact, voir rapport du bloc 6).
-- [ ] Rapport et réponses explicites aux 4 questions du sujet.
